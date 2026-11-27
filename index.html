@@ -213,7 +213,10 @@
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
     -webkit-mask-composite:xor;mask-composite:exclude;
   }
-  .booking:empty{display:none}
+  .booking .lead{margin-bottom:0}
+  .servicos-lista{grid-template-columns:1fr}
+  @media (min-width:600px){ .servicos-lista{grid-template-columns:1fr 1fr} }
+  .servicos-lista .opcao{text-align:left;padding:16px 18px}
   .passo{color:var(--gold-soft);font-size:clamp(23px,3.5vw,28px);margin-bottom:20px;text-align:center}
   .resumo{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:24px}
   .resumo:empty{display:none}
@@ -418,7 +421,7 @@
       <div class="eyebrow">Agendamento online</div>
       <h2>Marque seu horário</h2>
       <p class="lead">Escolha o barbeiro, o dia e o horário livre. Depois, informe seu nome e WhatsApp.</p>
-      <div class="booking" id="booking"></div>
+      <div class="booking" id="booking"><p class="lead">Carregando as opções...</p></div>
     </div>
   </section>
 
@@ -560,6 +563,7 @@
       renderServicos();
     } catch (e) {
       el('lista-servicos').innerHTML = '<p class="erro">Não consegui carregar os serviços agora. Tente de novo em instantes.</p>';
+      el('booking').innerHTML = '<p class="erro">Não consegui carregar as opções. Atualize a página ou fale no WhatsApp.</p>';
     }
   }
 
@@ -580,6 +584,17 @@
       html += '</div>';
     });
     el('lista-servicos').innerHTML = html;
+    el('booking').innerHTML = telaServicos();
+  }
+
+  // Passo 1 do agendamento: a lista de serviços aparece dentro da própria caixa de agendamento
+  function telaServicos(){
+    let h = '<h3 class="passo">1. Escolha o serviço</h3><div class="opcoes servicos-lista">';
+    estado.config.servicos.forEach(s => {
+      h += '<button type="button" class="opcao" onclick="escolherServico(\'' + s.id + '\')">' + esc(s.nome) +
+           '<small>R$ ' + s.preco + ' · ' + formatarDuracao(s.duracao) + '</small></button>';
+    });
+    return h + '</div>';
   }
 
   // ---------- Passos do agendamento ----------
@@ -634,7 +649,7 @@
     estado.data = null;
     estado.hora = null;
     estado.passo = null;
-    el('booking').innerHTML = '';
+    el('booking').innerHTML = telaServicos();
   }
 
   function telaBarbeiro(){
