@@ -475,22 +475,66 @@
 
   function mudarDia(n){ irParaData(somarDias(estado.data, n)); }
 
-  // ---------- Carregar tudo de uma vez (uma chamada ao servidor) ----------
+  // ---------- Dados guardados na tela: trocar de dia não espera o servidor ----------
   let pedidoAtual = 0;
-  async function carregarPainel(){
+  let cache = null;   // { inicio, fim, agendamentos, bloqueios, barbeiros, servicos }
+
+  // Janela de datas que guardamos: do dia escolhido (e de hoje) para trás 7 dias e para frente 30
+  function janelaPara(dia){
+    const hoje = hojeISO();
+    const menor = dia < hoje ? dia : hoje;
+    const maior = dia > hoje ? dia : hoje;
+    return { inicio: somarDias(menor, -7), fim: somarDias(maior, 30) };
+  }
+  function dentroDaJanela(dia){
+    return !!cache && dia >= cache.inicio && dia <= cache.fim;
+  }
+
+  // Vai ao servidor só quando precisa (ou quando forçado depois de uma alteração)
+  async function carregarPainel(forcar, silencioso){
+    const dia = estado.data;
+    const amanha = somarDias(hojeISO(), 1);
+    if (!forcar && dentroDaJanela(dia) && dentroDaJanela(amanha)) { renderLocal(); return; }
     const pedido = ++pedidoAtual;          // respostas antigas (cliques rápidos) são ignoradas
-    el('lista').innerHTML = '<p class="ajuda">Carregando...</p>';
+    const j = janelaPara(dia);
+    if (!silencioso) el('lista').innerHTML = '<p class="ajuda">Carregando...</p>';
     try {
-      const r = await chamar('adminPainel', estado.senha, estado.data);
+      const r = await chamar('adminJanela', estado.senha, j.inicio, j.fim);
       if (!r.ok) throw new Error(r.erro);
       if (pedido !== pedidoAtual) return;
-      renderDia(r);
-      renderSemana(r.semana);
-      renderLembretes(r.amanha);
+      cache = r;
+      renderLocal();
     } catch (e) {
       if (pedido !== pedidoAtual) return;
       el('lista').innerHTML = '<p class="erro">' + esc(e.message || 'Erro ao carregar a agenda.') + '</p>';
     }
+  }
+
+  // Desenha dia, semana e lembretes a partir do que já está guardado (sem chamar o servidor)
+  function renderLocal(){
+    const dia = estado.data;
+    const amanha = somarDias(hojeISO(), 1);
+    renderDia({
+      agendamentos: cache.agendamentos.filter(a => a.data === dia),
+      bloqueios: cache.bloqueios.filter(b => b.data === dia),
+      barbeiros: cache.barbeiros,
+      servicos: cache.servicos
+    });
+    renderSemana(semanaLocal(dia));
+    renderLembretes({ data: amanha, agendamentos: cache.agendamentos.filter(a => a.data === amanha) });
+  }
+
+  function semanaLocal(inicio){
+    const dias = [];
+    for (let i = 0; i < 7; i++) {
+      const d = somarDias(inicio, i);
+      dias.push({
+        data: d,
+        agendamentos: cache.agendamentos.filter(a => a.data === d && a.status !== 'Cancelado').length,
+        bloqueios: cache.bloqueios.filter(b => b.data === d).length
+      });
+    }
+    return dias;
   }
 
   function renderDia(r){
@@ -556,11 +600,16 @@
 
   // ---------- Ações ----------
   async function mudarStatus(linha, status){
+    // Mostra a mudança na hora e confirma com o servidor logo depois
+    const ag = cache ? cache.agendamentos.find(a => a.linha === linha) : null;
+    const anterior = ag ? ag.status : null;
+    if (ag) { ag.status = status; renderLocal(); }
     try {
       const r = await chamar('adminMudarStatus', estado.senha, linha, status);
       if (!r.ok) throw new Error(r.erro);
       aviso('Status atualizado.');
     } catch (e) {
+      if (ag) { ag.status = anterior; renderLocal(); }
       aviso(e.message || 'Não consegui atualizar.', true);
     }
     atualizarTudo();
@@ -605,8 +654,9 @@
     atualizarTudo();
   }
 
+  // Depois de qualquer alteração, busca os dados de novo em segundo plano
   function atualizarTudo(){
-    carregarPainel();
+    carregarPainel(true, true);
   }
 
   // ---------- Semana (desenhada a partir da resposta do servidor) ----------

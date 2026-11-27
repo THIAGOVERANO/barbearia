@@ -124,6 +124,45 @@ function adminPainel(senha, data) {
   };
 }
 
+// Traz de uma vez todos os agendamentos e bloqueios entre duas datas.
+// A tela guarda isso e troca de dia sem esperar o servidor.
+function adminJanela(senha, inicio, fim) {
+  if (!senhaCorreta(senha)) return SENHA_ERRADA;
+  if (!dataValida(inicio) || !dataValida(fim)) return { ok: false, erro: 'Data inválida.' };
+  const agendamentos = linhasDaAba(ABA_AGENDAMENTOS)
+    .filter(x => x.dados[1] && textoData(x.dados[1]) >= inicio && textoData(x.dados[1]) <= fim)
+    .map(x => ({
+      linha: x.linha,
+      data: textoData(x.dados[1]),
+      inicio: textoHora(x.dados[2]),
+      fim: textoHora(x.dados[3]),
+      servico: String(x.dados[4]),
+      barbeiro: String(x.dados[5]),
+      cliente: String(x.dados[6]),
+      telefone: String(x.dados[7]),
+      status: String(x.dados[8])
+    }));
+  const bloqueios = linhasDaAba(ABA_BLOQUEIOS)
+    .filter(x => x.dados[0] && textoData(x.dados[0]) >= inicio && textoData(x.dados[0]) <= fim)
+    .map(x => ({
+      linha: x.linha,
+      data: textoData(x.dados[0]),
+      inicio: textoHora(x.dados[1]),
+      fim: textoHora(x.dados[2]),
+      barbeiro: String(x.dados[3] || TODOS),
+      motivo: String(x.dados[4] || '')
+    }));
+  return {
+    ok: true,
+    inicio: inicio,
+    fim: fim,
+    agendamentos: agendamentos,
+    bloqueios: bloqueios,
+    barbeiros: CONFIG.barbeiros,
+    servicos: SERVICOS.map(s => ({ id: s.id, nome: s.nome }))
+  };
+}
+
 // Diz por que um horário não pode ser marcado (ou devolve vazio se pode).
 // Vale para o painel: não deixa marcar fora do funcionamento, em dia fechado ou no passado.
 function erroDeHorario(dataStr, hora, duracao) {
