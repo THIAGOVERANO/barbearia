@@ -48,8 +48,9 @@ function linhasDaAba(nomeAba) {
   return valores.map((dados, i) => ({ linha: i + 2, dados: dados }));
 }
 
-function agendamentosDoDia(data) {
-  return linhasDaAba(ABA_AGENDAMENTOS)
+// "linhas" é opcional: quem já leu a aba pode passar as linhas para não ler de novo
+function agendamentosDoDia(data, linhas) {
+  return (linhas || linhasDaAba(ABA_AGENDAMENTOS))
     .filter(x => x.dados[1] && textoData(x.dados[1]) === data)
     .map(x => ({
       linha: x.linha,
@@ -64,8 +65,8 @@ function agendamentosDoDia(data) {
     .sort((a, b) => minutos(a.inicio) - minutos(b.inicio));
 }
 
-function bloqueiosDoDia(data) {
-  return linhasDaAba(ABA_BLOQUEIOS)
+function bloqueiosDoDia(data, linhas) {
+  return (linhas || linhasDaAba(ABA_BLOQUEIOS))
     .filter(x => x.dados[0] && textoData(x.dados[0]) === data)
     .map(x => ({
       linha: x.linha,
@@ -88,6 +89,38 @@ function adminDia(senha, data) {
     bloqueios: bloqueiosDoDia(data),
     barbeiros: CONFIG.barbeiros,
     servicos: SERVICOS.map(s => ({ id: s.id, nome: s.nome }))
+  };
+}
+
+// Tudo o que a tela principal precisa, em UMA chamada só: o dia, os próximos 7 dias e o lembrete de amanhã.
+// As abas são lidas uma vez só (antes eram lidas várias vezes, o que deixava a tela lenta).
+function adminPainel(senha, data) {
+  if (!senhaCorreta(senha)) return SENHA_ERRADA;
+  if (!dataValida(data)) return { ok: false, erro: 'Data inválida.' };
+  const linhasAg = linhasDaAba(ABA_AGENDAMENTOS);
+  const linhasBl = linhasDaAba(ABA_BLOQUEIOS);
+
+  const semana = [];
+  for (let i = 0; i < 7; i++) {
+    const dia = somarDias(data, i);
+    semana.push({
+      data: dia,
+      agendamentos: agendamentosDoDia(dia, linhasAg).filter(a => a.status !== 'Cancelado').length,
+      bloqueios: bloqueiosDoDia(dia, linhasBl).length
+    });
+  }
+
+  const hoje = Utilities.formatDate(new Date(), CONFIG.fuso, 'yyyy-MM-dd');
+  const amanha = somarDias(hoje, 1);
+  return {
+    ok: true,
+    data: data,
+    agendamentos: agendamentosDoDia(data, linhasAg),
+    bloqueios: bloqueiosDoDia(data, linhasBl),
+    barbeiros: CONFIG.barbeiros,
+    servicos: SERVICOS.map(s => ({ id: s.id, nome: s.nome })),
+    semana: semana,
+    amanha: { data: amanha, agendamentos: agendamentosDoDia(amanha, linhasAg) }
   };
 }
 

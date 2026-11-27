@@ -470,21 +470,25 @@
     estado.data = d;
     el('data').value = d;
     el('data-titulo').textContent = tituloData(d);
-    carregarDia();
-    carregarSemana();
-    carregarLembretes();
+    carregarPainel();
   }
 
   function mudarDia(n){ irParaData(somarDias(estado.data, n)); }
 
-  // ---------- Dia ----------
-  async function carregarDia(){
+  // ---------- Carregar tudo de uma vez (uma chamada ao servidor) ----------
+  let pedidoAtual = 0;
+  async function carregarPainel(){
+    const pedido = ++pedidoAtual;          // respostas antigas (cliques rápidos) são ignoradas
     el('lista').innerHTML = '<p class="ajuda">Carregando...</p>';
     try {
-      const r = await chamar('adminDia', estado.senha, estado.data);
+      const r = await chamar('adminPainel', estado.senha, estado.data);
       if (!r.ok) throw new Error(r.erro);
+      if (pedido !== pedidoAtual) return;
       renderDia(r);
+      renderSemana(r.semana);
+      renderLembretes(r.amanha);
     } catch (e) {
+      if (pedido !== pedidoAtual) return;
       el('lista').innerHTML = '<p class="erro">' + esc(e.message || 'Erro ao carregar a agenda.') + '</p>';
     }
   }
@@ -602,47 +606,32 @@
   }
 
   function atualizarTudo(){
-    carregarDia();
-    carregarSemana();
-    carregarLembretes();
+    carregarPainel();
   }
 
-  // ---------- Semana ----------
-  async function carregarSemana(){
-    try {
-      const r = await chamar('adminSemana', estado.senha, estado.data);
-      if (!r.ok) throw new Error(r.erro);
-      el('semana').innerHTML = r.dias.map(dia => {
-        const [y, m, d] = dia.data.split('-').map(Number);
-        const nome = NOMES_DIAS[new Date(y, m - 1, d).getDay()];
-        return '<button class="dia' + (dia.data === estado.data ? ' ativo' : '') + '" onclick="irParaData(\'' + dia.data + '\')">' +
-          '<b>' + nome + '</b><span>' + p2(d) + '/' + p2(m) + '</span>' +
-          '<small>' + dia.agendamentos + ' ag · ' + dia.bloqueios + ' bl</small></button>';
-      }).join('');
-    } catch (e) {
-      el('semana').innerHTML = '';
-    }
+  // ---------- Semana (desenhada a partir da resposta do servidor) ----------
+  function renderSemana(dias){
+    el('semana').innerHTML = dias.map(dia => {
+      const [y, m, d] = dia.data.split('-').map(Number);
+      const nome = NOMES_DIAS[new Date(y, m - 1, d).getDay()];
+      return '<button class="dia' + (dia.data === estado.data ? ' ativo' : '') + '" onclick="irParaData(\'' + dia.data + '\')">' +
+        '<b>' + nome + '</b><span>' + p2(d) + '/' + p2(m) + '</span>' +
+        '<small>' + dia.agendamentos + ' ag · ' + dia.bloqueios + ' bl</small></button>';
+    }).join('');
   }
 
-  // ---------- Lembretes de amanhã ----------
-  async function carregarLembretes(){
-    const amanha = somarDias(hojeISO(), 1);
-    el('titulo-lembretes').textContent = 'Lembretes para amanhã (' + brData(amanha) + ')';
-    try {
-      const r = await chamar('adminDia', estado.senha, amanha);
-      if (!r.ok) throw new Error(r.erro);
-      const lista = r.agendamentos.filter(a => a.status === 'Confirmado');
-      el('lembretes').innerHTML = lista.length
-        ? lista.map(a => '<div class="item st-ok">' +
-            '<div class="hora">' + esc(a.inicio) + '</div>' +
-            '<div class="info"><div class="nome">' + esc(a.cliente) + '</div>' +
-            '<div class="det">' + esc(a.servico) + ' · ' + esc(a.barbeiro) + '</div>' +
-            '<div class="linha-acoes"><a class="btn-wpp" href="' + linkWhats(a, amanha) + '" target="_blank" rel="noopener">Enviar lembrete</a></div>' +
-            '</div></div>').join('')
-        : '<p class="vazio">Nenhum cliente confirmado para amanhã.</p>';
-    } catch (e) {
-      el('lembretes').innerHTML = '<p class="erro">' + esc(e.message || 'Erro ao carregar.') + '</p>';
-    }
+  // ---------- Lembretes de amanhã (desenhados a partir da resposta do servidor) ----------
+  function renderLembretes(amanha){
+    el('titulo-lembretes').textContent = 'Lembretes para amanhã (' + brData(amanha.data) + ')';
+    const lista = amanha.agendamentos.filter(a => a.status === 'Confirmado');
+    el('lembretes').innerHTML = lista.length
+      ? lista.map(a => '<div class="item st-ok">' +
+          '<div class="hora">' + esc(a.inicio) + '</div>' +
+          '<div class="info"><div class="nome">' + esc(a.cliente) + '</div>' +
+          '<div class="det">' + esc(a.servico) + ' · ' + esc(a.barbeiro) + '</div>' +
+          '<div class="linha-acoes"><a class="btn-wpp" href="' + linkWhats(a, amanha.data) + '" target="_blank" rel="noopener">Enviar lembrete</a></div>' +
+          '</div></div>').join('')
+      : '<p class="vazio">Nenhum cliente confirmado para amanhã.</p>';
   }
 
   // ---------- Agendamento pelo painel ----------
