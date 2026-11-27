@@ -2,85 +2,266 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <base target="_top">
 <title>Agenda Zure · Painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0b0b0b;--bg2:#151515;--bg3:#1d1d1d;--gold:#d4af37;--gold-soft:#f0d78c;--text:#f7f3ea;--muted:#a9a293;--line:#2b2b2b;--red:#ff9a9a;--green:#25d366}
+  :root{
+    --bg:#0a0a0a;
+    --surface:#121212;
+    --surface2:#181818;
+    --line:#262626;
+    --line2:#303030;
+    --gold:#d4af37;
+    --gold-hi:#f6e3a1;
+    --gold-soft:#f0d78c;
+    --gold-deep:#8c6d17;
+    --gold-line:rgba(212,175,55,.28);
+    --text:#f5f1e8;
+    --muted:#9b9486;
+    --ok:#3ecf7a;
+    --feito:#d4af37;
+    --cancel:#6b6b6b;
+    --falta:#ff6b6b;
+    --whats:#25d366;
+    --radius:16px;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:15px;line-height:1.45}
+  html,body{background:var(--bg)}
+  body{
+    color:var(--text);
+    font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:15px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    background:radial-gradient(900px 500px at 85% -10%, rgba(212,175,55,.08), transparent 60%), var(--bg);
+    min-height:100vh;
+  }
   [hidden]{display:none !important}
-  .logo{font-family:Georgia,"Times New Roman",serif;color:var(--gold);letter-spacing:4px;font-weight:700}
-  h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:700}
-  .wrap{max-width:720px;margin:0 auto;padding:0 16px}
+  button,input,select{font:inherit;color:inherit}
 
-  /* Login */
-  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-  .login{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:32px 26px;width:100%;max-width:380px;text-align:center}
-  .login .logo{font-size:26px;margin-bottom:10px}
-  .login h2{font-size:20px;margin-bottom:22px;color:var(--gold-soft)}
-  .login input{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#0d0d0d;color:var(--text);font:inherit;font-size:16px;margin-bottom:14px}
-  .login input:focus{outline:none;border-color:var(--gold)}
+  /* ---------- Entrada ---------- */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .login{
+    width:100%;max-width:400px;text-align:center;
+    background:linear-gradient(180deg,#171717,#0e0e0e);
+    border:1px solid var(--gold-line);border-radius:24px;padding:40px 30px;
+    box-shadow:0 30px 60px rgba(0,0,0,.55);
+  }
+  .logo{
+    font-family:"Playfair Display",Georgia,serif;font-weight:800;color:var(--gold);
+    letter-spacing:6px;text-shadow:0 2px 0 var(--gold-deep),0 10px 20px rgba(0,0,0,.5);
+  }
+  .login .logo{font-size:34px;margin-bottom:6px}
+  .login .sub{color:var(--muted);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:28px}
+  .login label{display:block;text-align:left;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:16px}
+  .campo{
+    display:block;width:100%;margin-top:8px;padding:14px 16px;border-radius:14px;
+    background:#0b0b0b;border:1px solid var(--line2);color:var(--text);font-size:16px;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.5);
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .campo:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.15)}
+  .login .btn{width:100%;margin-top:6px}
 
-  /* Botões */
-  .btn{background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:#0b0b0b;border:0;border-radius:999px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center;font-size:14px}
-  .btn:active{transform:translateY(1px)}
-  .btn-sec{background:transparent;color:var(--gold-soft);border:1px solid rgba(212,175,55,.55);border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
-  .btn-sec:hover{background:rgba(212,175,55,.08)}
-  .btn-bloco{width:100%}
+  /* ---------- Botões ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 55%,#b8921f 100%);
+    color:#0b0b0b;border:0;border-radius:999px;padding:13px 24px;
+    font-weight:800;font-size:14px;letter-spacing:.3px;cursor:pointer;text-decoration:none;
+    box-shadow:0 4px 0 var(--gold-deep),0 12px 24px rgba(212,175,55,.22),inset 0 1px 0 rgba(255,255,255,.45);
+    transition:transform .15s, box-shadow .15s, filter .2s;
+  }
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gold-deep)}
+  .btn:disabled{opacity:.6;cursor:wait;transform:none}
+  .btn-ghost{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:rgba(255,255,255,.02);color:var(--gold-soft);
+    border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:11px 20px;
+    font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;
+    transition:background .2s, border-color .2s;
+  }
+  .btn-ghost:hover{background:rgba(212,175,55,.08);border-color:var(--gold)}
+  .btn-sm{padding:9px 16px;font-size:13px}
+  .btn-wpp{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:linear-gradient(180deg,#3ce07a,var(--whats) 55%,#1ea952);color:#fff;
+    border-radius:999px;padding:10px 18px;font-weight:700;font-size:13.5px;text-decoration:none;
+    box-shadow:0 4px 0 #13733a,0 10px 20px rgba(37,211,102,.22);
+    transition:transform .15s;
+  }
+  .btn-wpp:hover{transform:translateY(-1px)}
+  .btn-wpp:active{transform:translateY(3px);box-shadow:0 1px 0 #13733a}
+  .btn-remover{
+    background:transparent;color:#ffb3b3;border:1px solid rgba(255,107,107,.45);
+    border-radius:999px;padding:9px 16px;font-weight:600;font-size:13px;cursor:pointer;
+  }
+  .btn-remover:hover{background:rgba(255,107,107,.08)}
+  .icon-btn{
+    width:44px;height:44px;border-radius:14px;border:1px solid var(--line2);
+    background:var(--surface2);color:var(--gold-soft);font-size:22px;line-height:1;cursor:pointer;
+    transition:border-color .2s, background .2s;flex:0 0 auto;
+  }
+  .icon-btn:hover{border-color:var(--gold);background:#1c1a12}
 
-  /* Topo */
-  .top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);background:#080808;position:sticky;top:0;z-index:5}
-  .top .logo{font-size:20px}
+  /* ---------- Cabeçalho ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:10;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 22px;background:rgba(10,10,10,.85);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:baseline;gap:12px}
+  .brand .logo{font-size:22px}
+  .brand .sub{color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase}
 
-  /* Barra de data */
-  .barra-data{display:flex;gap:8px;align-items:center;justify-content:center;margin:18px 0 12px;flex-wrap:wrap}
-  .barra-data input[type=date]{background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit}
-  .barra-data button{background:var(--bg2);color:var(--gold-soft);border:1px solid var(--line);border-radius:10px;width:42px;height:40px;font-size:16px;cursor:pointer}
+  /* ---------- Layout ---------- */
+  .painel{max-width:1180px;margin:0 auto;padding:22px 20px 80px;display:grid;gap:20px}
+  .card{
+    background:linear-gradient(180deg,var(--surface2),var(--surface));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;
+    box-shadow:0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.02);
+  }
+  .card-titulo{
+    font-family:"Playfair Display",Georgia,serif;font-size:21px;font-weight:700;color:var(--gold-soft);
+    margin-bottom:6px;
+  }
+  .ajuda{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+  .vazio{color:var(--muted);text-align:center;padding:30px 10px;border:1px dashed var(--line2);border-radius:14px}
+  .erro{color:#ffb3b3;font-size:14px;margin:10px 0}
 
-  /* Semana */
-  .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
-  .dia{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 2px;color:var(--text);font:inherit;cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:2px}
-  .dia b{font-size:12px;color:var(--muted);font-weight:600}
-  .dia span{font-size:14px;font-weight:700}
-  .dia small{font-size:10px;color:var(--muted)}
-  .dia.ativo{border-color:var(--gold);background:#17140b}
-  @media (max-width:420px){ .dia small{display:none} }
+  /* ---------- Cabeçalho do dia ---------- */
+  .dia-card{display:grid;gap:18px}
+  .nav-dia{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .titulo-dia{text-align:center;flex:1;min-width:0}
+  .titulo-dia .rotulo{display:block;color:var(--gold);text-transform:uppercase;letter-spacing:3px;font-size:11.5px;font-weight:700}
+  .titulo-dia h1{
+    font-family:"Playfair Display",Georgia,serif;font-size:clamp(22px,4vw,30px);font-weight:800;
+    line-height:1.2;margin-top:4px;text-transform:capitalize;
+  }
+  .linha-tools{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+  input[type=date]{
+    background:#0b0b0b;color:var(--text);border:1px solid var(--line2);border-radius:14px;
+    padding:10px 14px;font-size:14px;color-scheme:dark;
+  }
+  input[type=date]:focus{outline:none;border-color:var(--gold)}
 
-  /* Resumo */
-  .resumo{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
-  .resumo span{background:var(--bg3);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--gold-soft)}
+  /* Resumo do dia (chips) */
+  .resumo{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .resumo span{
+    background:rgba(212,175,55,.08);border:1px solid var(--gold-line);color:var(--gold-soft);
+    border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600;
+  }
 
-  /* Títulos */
-  .titulo{color:var(--gold-soft);font-size:18px;margin:26px 0 12px;display:flex;align-items:center;gap:12px}
-  .titulo::after{content:"";flex:1;height:1px;background:rgba(212,175,55,.25)}
-  .ajuda{color:var(--muted);font-size:13px;margin-bottom:12px}
-  .vazio{color:var(--muted);text-align:center;padding:24px 0}
-  .erro{color:var(--red);font-size:14px;margin:10px 0}
+  /* ---------- Semana ---------- */
+  .semana{
+    display:grid;grid-auto-flow:column;grid-auto-columns:minmax(96px,1fr);gap:10px;
+    overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;
+    scrollbar-width:none;
+  }
+  .semana::-webkit-scrollbar{display:none}
+  .dia{
+    scroll-snap-align:start;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    background:#0e0e0e;border:1px solid var(--line);border-radius:16px;padding:12px 8px;
+    color:var(--text);cursor:pointer;text-align:center;
+    transition:transform .2s, border-color .2s, background .2s;
+  }
+  .dia:hover{transform:translateY(-2px);border-color:var(--line2)}
+  .dia b{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  .dia span{font-size:17px;font-weight:800;font-family:"Playfair Display",Georgia,serif}
+  .dia small{font-size:11.5px;color:var(--muted)}
+  .dia.ativo{border-color:var(--gold);background:linear-gradient(180deg,#1f1b0e,#151208);box-shadow:0 10px 24px rgba(212,175,55,.15)}
+  .dia.ativo span{color:var(--gold-soft)}
+  @media (min-width:900px){
+    .semana{grid-auto-flow:row;grid-template-columns:repeat(7,1fr);overflow:visible}
+  }
 
-  /* Itens da agenda */
-  .item{display:flex;gap:14px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
-  .item.bl{background:#121212;border-style:dashed;border-color:#3a3a3a}
-  .item.cancelado{opacity:.5}
-  .hora{min-width:62px;text-align:center;border-right:1px solid var(--line);padding-right:12px;font-weight:700;color:var(--gold-soft);font-variant-numeric:tabular-nums}
-  .hora small{display:block;color:var(--muted);font-weight:400;font-size:12px}
-  .info{flex:1;min-width:0}
-  .nome{font-weight:700;font-size:16px}
-  .det{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
-  .linha-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-  select,input[type=time],input[type=text]{background:#0d0d0d;color:var(--text);border:1px solid #333;border-radius:10px;padding:9px 10px;font:inherit;font-size:14px}
-  select:focus,input:focus{outline:none;border-color:var(--gold)}
+  /* ---------- Ações ---------- */
+  .acoes-topo{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  .acoes-topo .btn,.acoes-topo .btn-ghost{min-width:200px}
 
-  /* Formulário de bloqueio */
-  .form-bloqueio{background:var(--bg2);border:1px solid var(--gold);border-radius:16px;padding:18px;margin:6px 0 14px}
-  .form-bloqueio label{display:block;color:var(--muted);font-size:13px;margin-bottom:12px}
-  .form-bloqueio select,.form-bloqueio input{display:block;width:100%;margin-top:6px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .acoes{display:flex;justify-content:center;margin:6px 0}
+  /* ---------- Formulários ---------- */
+  .form{display:grid;gap:16px}
+  .form h2{font-family:"Playfair Display",Georgia,serif;font-size:20px;color:var(--gold-soft)}
+  .form label{display:grid;gap:6px;color:var(--muted);font-size:13px;font-weight:600}
+  .form .campo{margin-top:0}
+  .grid2{display:grid;grid-template-columns:1fr;gap:16px}
+  @media (min-width:640px){ .grid2{grid-template-columns:1fr 1fr} }
+  .form .btn{width:100%}
+  select.campo{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
 
-  .aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--gold);color:var(--text);padding:12px 18px;border-radius:12px;z-index:20;max-width:90%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-  .aviso.erro{border-color:var(--red);color:var(--red)}
-  .btn-wpp{background:var(--green);color:#fff;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;font-weight:700;text-decoration:none;display:inline-block}
-  footer{height:40px}
+  /* ---------- Itens (agenda, bloqueios, lembretes) ---------- */
+  .lista{display:grid;gap:12px}
+  .item{
+    position:relative;display:grid;grid-template-columns:78px 1fr;gap:16px;align-items:start;
+    background:#0e0e0e;border:1px solid var(--line);border-radius:16px;padding:16px 16px 16px 18px;
+    overflow:hidden;
+  }
+  .item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ok)}
+  .item.st-feito::before{background:var(--feito)}
+  .item.st-cancel::before{background:var(--cancel)}
+  .item.st-falta::before{background:var(--falta)}
+  .item.cancelado{opacity:.55}
+  .item.bl{
+    background:repeating-linear-gradient(135deg,#101010 0 10px,#0c0c0c 10px 20px);
+    border:1px dashed #3a3a3a;
+  }
+  .item.bl::before{background:#777}
+  .hora{
+    font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:20px;color:var(--gold-soft);
+    text-align:left;font-variant-numeric:tabular-nums;line-height:1.1;
+  }
+  .hora small{display:block;color:var(--muted);font-family:"Inter",system-ui,sans-serif;font-weight:500;font-size:12.5px;margin-top:4px}
+  .info{min-width:0}
+  .nome{font-weight:700;font-size:16.5px;overflow-wrap:anywhere}
+  .det{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere;margin-top:2px}
+  .linha-acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .linha-acoes select{
+    background:#0b0b0b;color:var(--text);border:1px solid var(--line2);border-radius:999px;
+    padding:9px 34px 9px 14px;font-size:13.5px;font-weight:600;cursor:pointer;
+    appearance:none;-webkit-appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+    background-position:calc(100% - 17px) 55%,calc(100% - 12px) 55%;background-size:5px 5px;background-repeat:no-repeat;
+  }
+  .linha-acoes select:focus{outline:none;border-color:var(--gold)}
+
+  .grupo-titulo{margin-top:26px}
+  .grupo-titulo:first-child{margin-top:0}
+
+  @media (max-width:520px){
+    .item{grid-template-columns:1fr;gap:10px}
+    .hora{font-size:18px}
+    .hora small{display:inline;margin-left:6px}
+  }
+
+  /* ---------- Aviso (toast) ---------- */
+  .aviso{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    background:linear-gradient(180deg,#1d1d1d,#121212);border:1px solid var(--gold);color:var(--text);
+    padding:14px 20px;border-radius:16px;z-index:30;max-width:92%;text-align:center;font-weight:600;
+    box-shadow:0 18px 40px rgba(0,0,0,.6);
+  }
+  .aviso.erro{border-color:var(--falta);color:#ffb3b3}
+
+  footer{height:24px}
+
+  @media (max-width:520px){
+    .topbar{padding:12px 16px}
+    .painel{padding:16px 14px 90px;gap:16px}
+    .card{padding:18px 16px;border-radius:14px}
+    .nav-dia{gap:10px}
+    .icon-btn{width:42px;height:42px}
+    .acoes-topo .btn,.acoes-topo .btn-ghost{min-width:0;flex:1 1 100%}
+    .login{padding:32px 22px}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
 </style>
 </head>
 <body>
@@ -89,10 +270,12 @@
 <div id="login" class="login-wrap">
   <div class="login">
     <div class="logo">ZURE</div>
-    <h2>Painel da barbearia</h2>
+    <div class="sub">Painel da barbearia</div>
     <form onsubmit="entrar(event)">
-      <input id="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
-      <button class="btn btn-bloco" type="submit">Entrar</button>
+      <label>Senha de acesso
+        <input id="senha" class="campo" type="password" placeholder="Digite a senha" autocomplete="current-password" required>
+      </label>
+      <button class="btn" type="submit">Entrar</button>
       <p id="login-erro" class="erro"></p>
     </form>
   </div>
@@ -100,57 +283,99 @@
 
 <!-- Painel -->
 <div id="app" hidden>
-  <header class="top">
-    <div class="logo">ZURE</div>
-    <button class="btn-sec" onclick="sair()">Sair</button>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">ZURE</span>
+      <span class="sub">Painel</span>
+    </div>
+    <button class="btn-ghost btn-sm" onclick="sair()">Sair</button>
   </header>
 
-  <main class="wrap">
-    <div class="barra-data">
-      <button onclick="mudarDia(-1)" aria-label="Dia anterior">◀</button>
-      <input type="date" id="data" onchange="irParaData(this.value)">
-      <button onclick="mudarDia(1)" aria-label="Próximo dia">▶</button>
-      <button class="btn-sec" onclick="irParaData(hojeISO())">Hoje</button>
-    </div>
+  <main class="painel">
 
-    <div id="semana" class="semana"></div>
-    <div id="resumo" class="resumo"></div>
-
-    <div class="acoes botoes">
-      <button class="btn" onclick="toggleBloqueio()">+ Bloquear horário</button>
-      <button class="btn-sec" onclick="toggleNovo()">+ Novo agendamento</button>
-    </div>
-
-    <form id="form-novo" class="form-bloqueio" hidden onsubmit="salvarNovo(event)">
-      <label>Serviço <select id="n-servico"></select></label>
-      <div class="grid2">
-        <label>Horário <input id="n-hora" type="time" required></label>
-        <label>Barbeiro <select id="n-barbeiro"></select></label>
+    <section class="card dia-card">
+      <div class="nav-dia">
+        <button class="icon-btn" onclick="mudarDia(-1)" aria-label="Dia anterior">‹</button>
+        <div class="titulo-dia">
+          <span class="rotulo">Agenda do dia</span>
+          <h1 id="data-titulo">Hoje</h1>
+        </div>
+        <button class="icon-btn" onclick="mudarDia(1)" aria-label="Próximo dia">›</button>
       </div>
-      <label>Nome do cliente <input id="n-nome" type="text" maxlength="60" required></label>
-      <label>WhatsApp (com DDD) <input id="n-tel" type="tel" inputmode="tel" placeholder="(62) 99999-9999" required></label>
+      <div class="linha-tools">
+        <input type="date" id="data" class="campo-data" onchange="irParaData(this.value)" aria-label="Escolher outra data">
+        <button class="btn-ghost btn-sm" onclick="irParaData(hojeISO())">Ir para hoje</button>
+      </div>
+      <div id="resumo" class="resumo"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-titulo">Próximos dias</h2>
+      <p class="ajuda">Toque em um dia para abrir a agenda dele.</p>
+      <div id="semana" class="semana"></div>
+    </section>
+
+    <div class="acoes-topo">
+      <button class="btn" onclick="toggleNovo()">+ Novo agendamento</button>
+      <button class="btn-ghost" onclick="toggleBloqueio()">Bloquear horário</button>
+    </div>
+
+    <form id="form-novo" class="card form" hidden onsubmit="salvarNovo(event)">
+      <h2>Novo agendamento</h2>
+      <label>Serviço
+        <select id="n-servico" class="campo"></select>
+      </label>
+      <div class="grid2">
+        <label>Horário
+          <input id="n-hora" class="campo" type="time" required>
+        </label>
+        <label>Barbeiro
+          <select id="n-barbeiro" class="campo"></select>
+        </label>
+      </div>
+      <label>Nome do cliente
+        <input id="n-nome" class="campo" type="text" maxlength="60" required>
+      </label>
+      <label>WhatsApp (com DDD)
+        <input id="n-tel" class="campo" type="tel" inputmode="tel" placeholder="(62) 99999-9999" required>
+      </label>
       <div id="n-erro" class="erro"></div>
-      <button class="btn btn-bloco" type="submit">Agendar cliente</button>
+      <button class="btn" type="submit">Agendar cliente</button>
     </form>
 
-    <form id="form-bloqueio" class="form-bloqueio" hidden onsubmit="salvarBloqueio(event)">
+    <form id="form-bloqueio" class="card form" hidden onsubmit="salvarBloqueio(event)">
+      <h2>Bloquear horário</h2>
       <div class="grid2">
-        <label>Início <select id="b-ini"></select></label>
-        <label>Fim <select id="b-fim"></select></label>
+        <label>Início
+          <select id="b-ini" class="campo"></select>
+        </label>
+        <label>Fim
+          <select id="b-fim" class="campo"></select>
+        </label>
       </div>
-      <label>Barbeiro <select id="b-barbeiro"></select></label>
-      <label>Motivo <input id="b-motivo" type="text" maxlength="80" placeholder="Ex.: almoço, folga, compromisso"></label>
-      <button class="btn btn-bloco" type="submit">Salvar bloqueio</button>
+      <label>Barbeiro
+        <select id="b-barbeiro" class="campo"></select>
+      </label>
+      <label>Motivo
+        <input id="b-motivo" class="campo" type="text" maxlength="80" placeholder="Ex.: almoço, folga, compromisso">
+      </label>
+      <button class="btn" type="submit">Salvar bloqueio</button>
     </form>
 
-    <h3 class="titulo">Agenda do dia</h3>
-    <div id="lista"></div>
+    <section class="card">
+      <h2 class="card-titulo">Agendamentos e bloqueios</h2>
+      <p class="ajuda">Mude o status direto no cartão. Cancelar libera o horário na hora.</p>
+      <div id="lista" class="lista"></div>
+    </section>
 
-    <h3 class="titulo" id="titulo-lembretes">Lembretes para amanhã</h3>
-    <p class="ajuda">Toque em "Enviar lembrete": o WhatsApp abre com a mensagem pronta. Basta confirmar o envio lá.</p>
-    <div id="lembretes"></div>
-    <footer></footer>
+    <section class="card">
+      <h2 class="card-titulo" id="titulo-lembretes">Lembretes para amanhã</h2>
+      <p class="ajuda">Toque em "Enviar lembrete": o WhatsApp abre com a mensagem pronta. Basta confirmar o envio lá.</p>
+      <div id="lembretes" class="lista"></div>
+    </section>
+
   </main>
+  <footer></footer>
 </div>
 
 <div id="aviso" class="aviso" hidden></div>
@@ -182,6 +407,11 @@
     return iso(new Date(y, m - 1, d + n));
   }
   function brData(isoStr){ return isoStr.split('-').reverse().join('/'); }
+  function tituloData(isoStr){
+    const [y, m, d] = isoStr.split('-').map(Number);
+    const texto = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
   function minutos(h){ const [a, b] = h.split(':').map(Number); return a * 60 + b; }
   function horarios(){
     const lista = [];
@@ -239,6 +469,7 @@
     if (!d) return;
     estado.data = d;
     el('data').value = d;
+    el('data-titulo').textContent = tituloData(d);
     carregarDia();
     carregarSemana();
     carregarLembretes();
@@ -279,16 +510,20 @@
     preencherNovo(r.servicos, r.barbeiros);
   }
 
+  function classeStatus(status){
+    return { 'Concluído': 'st-feito', 'Cancelado': 'st-cancel', 'Não compareceu': 'st-falta' }[status] || 'st-ok';
+  }
+
   function cardAgendamento(a){
     const opcoes = STATUS.map(s => '<option' + (s === a.status ? ' selected' : '') + '>' + esc(s) + '</option>').join('');
-    return '<div class="item' + (a.status === 'Cancelado' ? ' cancelado' : '') + '">' +
-      '<div class="hora">' + esc(a.inicio) + '<small>' + esc(a.fim) + '</small></div>' +
+    return '<div class="item ' + classeStatus(a.status) + (a.status === 'Cancelado' ? ' cancelado' : '') + '">' +
+      '<div class="hora">' + esc(a.inicio) + '<small>até ' + esc(a.fim) + '</small></div>' +
       '<div class="info">' +
         '<div class="nome">' + esc(a.cliente) + '</div>' +
         '<div class="det">' + esc(a.servico) + ' · ' + esc(a.barbeiro) + '</div>' +
         '<div class="det">' + esc(a.telefone) + '</div>' +
         '<div class="linha-acoes">' +
-          '<select onchange="mudarStatus(' + a.linha + ', this.value)">' + opcoes + '</select>' +
+          '<select onchange="mudarStatus(' + a.linha + ', this.value)" aria-label="Status do agendamento">' + opcoes + '</select>' +
           '<a class="btn-wpp" href="' + linkWhats(a) + '" target="_blank" rel="noopener">WhatsApp</a>' +
         '</div>' +
       '</div></div>';
@@ -297,11 +532,11 @@
   function cardBloqueio(b){
     const quem = b.barbeiro === 'Todos' ? 'Barbearia toda' : b.barbeiro;
     return '<div class="item bl">' +
-      '<div class="hora">' + esc(b.inicio) + '<small>' + esc(b.fim) + '</small></div>' +
+      '<div class="hora">' + esc(b.inicio) + '<small>até ' + esc(b.fim) + '</small></div>' +
       '<div class="info">' +
         '<div class="nome">Bloqueado · ' + esc(quem) + '</div>' +
         '<div class="det">' + esc(b.motivo || 'Sem motivo') + '</div>' +
-        '<div class="linha-acoes"><button class="btn-sec" onclick="removerBloqueio(' + b.linha + ')">Remover bloqueio</button></div>' +
+        '<div class="linha-acoes"><button class="btn-remover" onclick="removerBloqueio(' + b.linha + ')">Remover bloqueio</button></div>' +
       '</div></div>';
   }
 
@@ -398,7 +633,7 @@
       if (!r.ok) throw new Error(r.erro);
       const lista = r.agendamentos.filter(a => a.status === 'Confirmado');
       el('lembretes').innerHTML = lista.length
-        ? lista.map(a => '<div class="item">' +
+        ? lista.map(a => '<div class="item st-ok">' +
             '<div class="hora">' + esc(a.inicio) + '</div>' +
             '<div class="info"><div class="nome">' + esc(a.cliente) + '</div>' +
             '<div class="det">' + esc(a.servico) + ' · ' + esc(a.barbeiro) + '</div>' +
